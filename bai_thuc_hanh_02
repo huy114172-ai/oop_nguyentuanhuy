@@ -1,1 +1,517 @@
+#include <iostream>
+#include <string>
+#include <iomanip>
+#include <cstdlib>
+#include <ctime>
+#include <limits>
 
+using namespace std;
+class PhuongTien {
+private:
+    int maXe;
+    string loaiXe;
+    int gioVao;
+    int thoiLuongDo;
+    double phiDoXe;
+
+public:
+    PhuongTien();
+    PhuongTien(int ma, string loai, int gio, int thoiLuong);
+    int layMaXe() const;
+    string layLoaiXe() const;
+    int layGioVao() const;
+    int layThoiLuongDo() const;
+    double layPhiDoXe() const;
+
+    void datMaXe(int ma);
+    void datLoaiXe(string loai);
+    void datGioVao(int gio);
+    void datThoiLuongDo(int thoiLuong);
+
+    double tinhPhi() const;
+    void hienThi() const;
+};
+
+PhuongTien::PhuongTien() 
+    : maXe(0), loaiXe(""), gioVao(0), thoiLuongDo(0), phiDoXe(0.0) {}
+
+PhuongTien::PhuongTien(int ma, string loai, int gio, int thoiLuong)
+    : maXe(ma), loaiXe(loai), gioVao(gio), thoiLuongDo(thoiLuong) {
+    phiDoXe = tinhPhi();
+}
+
+int PhuongTien::layMaXe() const { return maXe; }
+string PhuongTien::layLoaiXe() const { return loaiXe; }
+int PhuongTien::layGioVao() const { return gioVao; }
+int PhuongTien::layThoiLuongDo() const { return thoiLuongDo; }
+double PhuongTien::layPhiDoXe() const { return phiDoXe; }
+
+void PhuongTien::datMaXe(int ma) { maXe = ma; }
+void PhuongTien::datLoaiXe(string loai) { loaiXe = loai; phiDoXe = tinhPhi(); }
+void PhuongTien::datGioVao(int gio) { gioVao = gio; phiDoXe = tinhPhi(); }
+void PhuongTien::datThoiLuongDo(int thoiLuong) { thoiLuongDo = thoiLuong; phiDoXe = tinhPhi(); }
+
+double PhuongTien::tinhPhi() const {
+    double donGia = (loaiXe == "Car") ? 6.0 : (loaiXe == "Motorcycle") ? 4.0 : 2.0;
+    bool gioCaoDiem = (gioVao >= 6 && gioVao <= 9) || (gioVao >= 15 && gioVao <= 18);
+    double tongTien = 0.0;
+    for (int h = 0; h < thoiLuongDo; ++h) {
+        if (h < 2) tongTien += donGia * (gioCaoDiem ? 1.30 : 0.95);
+        else       tongTien += donGia * 0.90;
+    }
+    return tongTien;
+}
+
+void PhuongTien::hienThi() const {
+    cout << "  ID: " << maXe << " | " << loaiXe
+         << " | Gio vao: " << gioVao << "h | Thoi luong: " << thoiLuongDo << "h"
+         << " | Phi: $" << fixed << setprecision(2) << phiDoXe << "\n";
+}
+
+class BaiDoXe {
+private:
+    int maBai;
+    char kichThuoc;
+    static const int SO_XE_TOI_DA = 3;
+    PhuongTien danhSachXe[SO_XE_TOI_DA];
+    int soXeHienTai;
+
+    int laySucChuaTheoKichThuoc() const;
+
+public:
+    BaiDoXe();
+    BaiDoXe(int ma, char kt);
+    int layMaBai() const;
+    char layKichThuoc() const;
+    int laySoXeHienTai() const;
+    bool daDay() const;
+    bool themXe(const PhuongTien& xe);
+    bool xoaXe(int maXe);
+    int timViTriXe(int maXe) const;
+    void hienThiThongTinBai() const;
+    void hienThiXeTheoLoai(const string& loai, bool& timThayTrongBai) const;
+    void layThongKeTheoLoai(const string& loai, int& soLuong, double& tongPhi) const;
+};
+
+BaiDoXe::BaiDoXe() : maBai(0), kichThuoc('S'), soXeHienTai(0) {}
+
+BaiDoXe::BaiDoXe(int ma, char kt) : maBai(ma), kichThuoc(kt), soXeHienTai(0) {}
+
+int BaiDoXe::laySucChuaTheoKichThuoc() const {
+    if (kichThuoc == 'S') return 1;
+    if (kichThuoc == 'M') return 2;
+    return 3; 
+}
+
+int BaiDoXe::layMaBai() const { return maBai; }
+char BaiDoXe::layKichThuoc() const { return kichThuoc; }
+int BaiDoXe::laySoXeHienTai() const { return soXeHienTai; }
+
+bool BaiDoXe::daDay() const {
+    return soXeHienTai >= laySucChuaTheoKichThuoc();
+}
+
+bool BaiDoXe::themXe(const PhuongTien& xe) {
+    if (daDay()) {
+        return false;
+    }
+    danhSachXe[soXeHienTai] = xe;
+    soXeHienTai++;
+    return true;
+}
+
+int BaiDoXe::timViTriXe(int maXe) const {
+    for (int i = 0; i < soXeHienTai; ++i) {
+        if (danhSachXe[i].layMaXe() == maXe) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+bool BaiDoXe::xoaXe(int maXe) {
+    int viTri = timViTriXe(maXe);
+    if (viTri == -1) {
+        return false;
+    }
+    
+    for (int i = viTri; i < soXeHienTai - 1; ++i) {
+        danhSachXe[i] = danhSachXe[i + 1];
+    }
+    soXeHienTai--;
+    return true;
+}
+
+void BaiDoXe::hienThiThongTinBai() const {
+    int sucChua = laySucChuaTheoKichThuoc();
+    cout << "Bai " << maBai << " [" << kichThuoc << "] - Dang do: "
+         << soXeHienTai << "/" << sucChua << " xe\n";
+    for (int i = 0; i < soXeHienTai; ++i) {
+        danhSachXe[i].hienThi();
+    }
+}
+
+void BaiDoXe::hienThiXeTheoLoai(const string& loai, bool& timThayTrongBai) const {
+    timThayTrongBai = false;
+    for (int i = 0; i < soXeHienTai; ++i) {
+        if (danhSachXe[i].layLoaiXe() == loai) {
+            if (!timThayTrongBai) {
+                cout << "Bai " << maBai << " [" << kichThuoc << "]:\n";
+                timThayTrongBai = true;
+            }
+            danhSachXe[i].hienThi();
+        }
+    }
+}
+
+void BaiDoXe::layThongKeTheoLoai(const string& loai, int& soLuong, double& tongPhi) const {
+    soLuong = 0;
+    tongPhi = 0.0;
+    for (int i = 0; i < soXeHienTai; ++i) {
+        if (danhSachXe[i].layLoaiXe() == loai) {
+            soLuong++;
+            tongPhi += danhSachXe[i].layPhiDoXe();
+        }
+    }
+}
+class GiaoDienHeThong {
+private:
+    static const int SO_BAI_TOI_DA = 10;
+    BaiDoXe danhSachBai[SO_BAI_TOI_DA];
+    int soBaiHienTai;
+    int nhapSoNguyenHopLe(const string& loiNhac);
+
+public:
+    GiaoDienHeThong();
+
+    void chayMenu();
+    bool kiemTraTrungMaBai(int maBai) const;
+    bool kiemTraTrungMaXe(int maXe) const;
+    int taoMaNgauNhien();
+};
+
+GiaoDienHeThong::GiaoDienHeThong() : soBaiHienTai(0) {}
+
+int GiaoDienHeThong::nhapSoNguyenHopLe(const string& loiNhac) {
+    int giaTri;
+    while (true) {
+        cout << loiNhac;
+        cin >> giaTri;
+        if (cin.fail()) {
+            cout << "[Loi] Du lieu nhap vao phai la so nguyen! Vui long nhap lai.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        } else {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return giaTri;
+        }
+    }
+}
+
+bool GiaoDienHeThong::kiemTraTrungMaBai(int maBai) const {
+    for (int i = 0; i < soBaiHienTai; ++i) {
+        if (danhSachBai[i].layMaBai() == maBai) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool GiaoDienHeThong::kiemTraTrungMaXe(int maXe) const {
+    for (int i = 0; i < soBaiHienTai; ++i) {
+        if (danhSachBai[i].timViTriXe(maXe) != -1) {
+            return true;
+        }
+    }
+    return false;
+}
+
+int GiaoDienHeThong::taoMaNgauNhien() {
+    return 1000 + rand() % 9000;
+}
+
+void GiaoDienHeThong::chayMenu() {
+    int luaChon;
+
+    while (true) {
+        cout << "\n================ QUAN LY BAI DO XE ================\n";
+        cout << "1. Tao bai do xe moi\n";
+        cout << "2. Them xe vao bai do\n";
+        cout << "3. Xoa mot bai do xe\n";
+        cout << "4. Lay xe ra khoi bai do\n";
+        cout << "5. Hien thi danh sach tat ca cac bai do xe\n";
+        cout << "6. Hien thi danh sach xe theo bai cu the\n";
+        cout << "7. Liet ke xe theo loai phuong tien\n";
+        cout << "8. Tom tat phi do xe trung binh\n";
+        cout << "9. Thoat chuong trinh\n";
+        cout << "===================================================\n";
+
+        luaChon = nhapSoNguyenHopLe("Chon chuc nang (1-9): ");
+
+        switch (luaChon) {
+        case 1: {
+            if (soBaiHienTai >= SO_BAI_TOI_DA) {
+                cout << "[Canh bao] He thong da dat gioi han toi da " << SO_BAI_TOI_DA << " bai do xe!\n";
+                break;
+            }
+
+            int maBai = nhapSoNguyenHopLe("Nhap ma bai do: ");
+            if (kiemTraTrungMaBai(maBai)) {
+                int maCu = maBai;
+                do {
+                    maBai = taoMaNgauNhien();
+                } while (kiemTraTrungMaBai(maBai));
+                cout << "[Canh bao] Ma bai " << maCu << " da ton tai! He thong tu dong gan ma moi: " << maBai << "\n";
+            }
+
+            char kt;
+            cout << "Nhap kich thuoc bai (S/M/L): ";
+            cin >> kt;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            kt = toupper(kt);
+
+            if (kt != 'S' && kt != 'M' && kt != 'L') {
+                cout << "[Loi] Kich thuoc khong hop le! Chi chap nhan S, M hoac L.\n";
+                break;
+            }
+
+            danhSachBai[soBaiHienTai] = BaiDoXe(maBai, kt);
+            soBaiHienTai++;
+            cout << "Da tao thanh cong bai do " << maBai << " (Kich thuoc: " << kt << ").\n";
+            break;
+        }
+
+        case 2: {
+            if (soBaiHienTai == 0) {
+                cout << "[Canh bao] Chua co bai do nao trong he thong! Vui long tao bai truoc.\n";
+                break;
+            }
+
+           
+            int viTriBaiTrong = -1;
+            for (int i = 0; i < soBaiHienTai; ++i) {
+                if (!danhSachBai[i].daDay()) {
+                    viTriBaiTrong = i;
+                    break;
+                }
+            }
+
+            if (viTriBaiTrong == -1) {
+                cout << "[Canh bao] Tat ca cac bai do hien co deu da day!\n";
+                break;
+            }
+
+            int maXe = nhapSoNguyenHopLe("Nhap ma xe: ");
+            if (kiemTraTrungMaXe(maXe)) {
+                int maCu = maXe;
+                do {
+                    maXe = taoMaNgauNhien();
+                } while (kiemTraTrungMaXe(maXe));
+                cout << "[Canh bao] Ma xe " << maCu << " da ton tai! He thong tu dong gan ma moi: " << maXe << "\n";
+            }
+
+            string loaiXe;
+            cout << "Nhap loai xe (Car/Motorcycle/Bicycle): ";
+            cin >> loaiXe;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            if (loaiXe != "Car" && loaiXe != "Motorcycle" && loaiXe != "Bicycle") {
+                cout << "[Loi] Loai xe khong hop le! (Chu y viet hoa chu cai dau: Car, Motorcycle, Bicycle).\n";
+                break;
+            }
+
+            int gioVao = nhapSoNguyenHopLe("Nhap gio vao (0-23): ");
+            int thoiLuong = nhapSoNguyenHopLe("Nhap thoi luong do (1-23 gio): ");
+
+            if (gioVao < 0 || gioVao > 23 || thoiLuong < 1 || thoiLuong > 23) {
+                cout << "[Loi] Thong tin gio vao hoac thoi luong khong hop le!\n";
+                break;
+            }
+
+            PhuongTien xeMoi(maXe, loaiXe, gioVao, thoiLuong);
+            if (danhSachBai[viTriBaiTrong].themXe(xeMoi)) {
+                cout << "Da xep xe " << maXe << " vao Bai " << danhSachBai[viTriBaiTrong].layMaBai()
+                     << " | Phi du kien: $" << fixed << setprecision(2) << xeMoi.layPhiDoXe() << "\n";
+            }
+            break;
+        }
+
+        case 3: {
+            if (soBaiHienTai == 0) {
+                cout << "Chua co bai do nao trong he thong!\n";
+                break;
+            }
+
+            int maBai = nhapSoNguyenHopLe("Nhap ma bai can xoa: ");
+            int viTriTimThay = -1;
+            for (int i = 0; i < soBaiHienTai; ++i) {
+                if (danhSachBai[i].layMaBai() == maBai) {
+                    viTriTimThay = i;
+                    break;
+                }
+            }
+
+            if (viTriTimThay != -1) {
+               
+                for (int i = viTriTimThay; i < soBaiHienTai - 1; ++i) {
+                    danhSachBai[i] = danhSachBai[i + 1];
+                }
+                soBaiHienTai--;
+                cout << "Da xoa bai do " << maBai << " khoi he thong.\n";
+            } else {
+                cout << "Khong tim thay bai do co ma " << maBai << "!\n";
+            }
+            break;
+        }
+
+        case 4: {
+            if (soBaiHienTai == 0) {
+                cout << "Chua co bai do nao trong he thong!\n";
+                break;
+            }
+
+            int maXe = nhapSoNguyenHopLe("Nhap ma xe can lay ra: ");
+            bool daXoa = false;
+
+            for (int i = 0; i < soBaiHienTai; ++i) {
+                if (danhSachBai[i].xoaXe(maXe)) {
+                    cout << "Da lay xe " << maXe << " ra khoi Bai " << danhSachBai[i].layMaBai() << ".\n";
+                    daXoa = true;
+                    break;
+                }
+            }
+
+            if (!daXoa) {
+                cout << "Khong tim thay xe co ma " << maXe << " trong he thong!\n";
+            }
+            break;
+        }
+
+        case 5: {
+            if (soBaiHienTai == 0) {
+                cout << "Chua co bai do nao trong he thong!\n";
+                break;
+            }
+
+            cout << "\n--- DANH SACH TAT CA BAI DO (" << soBaiHienTai << "/" << SO_BAI_TOI_DA << ") ---\n";
+            for (int i = 0; i < soBaiHienTai; ++i) {
+                danhSachBai[i].hienThiThongTinBai();
+            }
+            break;
+        }
+
+        case 6: {
+            if (soBaiHienTai == 0) {
+                cout << "Chua co bai do nao trong he thong!\n";
+                break;
+            }
+
+            int maBai = nhapSoNguyenHopLe("Nhap ma bai can xem: ");
+            bool timThay = false;
+            for (int i = 0; i < soBaiHienTai; ++i) {
+                if (danhSachBai[i].layMaBai() == maBai) {
+                    danhSachBai[i].hienThiThongTinBai();
+                    timThay = true;
+                    break;
+                }
+            }
+
+            if (!timThay) {
+                cout << "Khong tim thay bai do co ma " << maBai << "!\n";
+            }
+            break;
+        }
+
+        case 7: {
+            if (soBaiHienTai == 0) {
+                cout << "Chua co bai do nao trong he thong!\n";
+                break;
+            }
+
+            string loaiXe;
+            cout << "Nhap loai xe can liet ke (Car/Motorcycle/Bicycle): ";
+            cin >> loaiXe;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            bool coXeTimThay = false;
+            cout << "\n--- DANH SACH XE LOAI: " << loaiXe << " ---\n";
+            for (int i = 0; i < soBaiHienTai; ++i) {
+                bool timThayTrongBai = false;
+                danhSachBai[i].hienThiXeTheoLoai(loaiXe, timThayTrongBai);
+                if (timThayTrongBai) {
+                    coXeTimThay = true;
+                }
+            }
+
+            if (!coXeTimThay) {
+                cout << "Khong co xe nao thuoc loai " << loaiXe << " dang do trong he thong.\n";
+            }
+            break;
+        }
+
+        case 8: {
+            if (soBaiHienTai == 0) {
+                cout << "Chua co bai do nao trong he thong!\n";
+                break;
+            }
+
+            string cacLoaiXe[3] = { "Car", "Motorcycle", "Bicycle" };
+
+            cout << "\n--- BAO CAO PHI TRUNG BINH TOAN HE THONG ---\n";
+            for (int t = 0; t < 3; ++t) {
+                int tongSoXeHeThong = 0;
+                double tongPhiHeThong = 0.0;
+
+                for (int i = 0; i < soBaiHienTai; ++i) {
+                    int soXeBai = 0;
+                    double phiBai = 0.0;
+                    danhSachBai[i].layThongKeTheoLoai(cacLoaiXe[t], soXeBai, phiBai);
+                    tongSoXeHeThong += soXeBai;
+                    tongPhiHeThong += phiBai;
+                }
+
+                cout << left << setw(12) << cacLoaiXe[t] << ": ";
+                if (tongSoXeHeThong == 0) {
+                    cout << "Khong co xe\n";
+                } else {
+                    cout << tongSoXeHeThong << " xe | Phi TB: $"
+                         << fixed << setprecision(2) << (tongPhiHeThong / tongSoXeHeThong) << "\n";
+                }
+            }
+
+            cout << "\n--- CHI TIET PHI TRUNG BINH THEO TUNG BAI ---\n";
+            for (int i = 0; i < soBaiHienTai; ++i) {
+                cout << "Bai " << danhSachBai[i].layMaBai() << " [" << danhSachBai[i].layKichThuoc() << "]:\n";
+                for (int t = 0; t < 3; ++t) {
+                    int soXeBai = 0;
+                    double phiBai = 0.0;
+                    danhSachBai[i].layThongKeTheoLoai(cacLoaiXe[t], soXeBai, phiBai);
+                    cout << "  - " << left << setw(11) << cacLoaiXe[t] << ": ";
+                    if (soXeBai == 0) {
+                        cout << "0 xe\n";
+                    } else {
+                        cout << soXeBai << " xe | Phi TB: $"
+                             << fixed << setprecision(2) << (phiBai / soXeBai) << "\n";
+                    }
+                }
+            }
+            break;
+        }
+
+        case 9:
+            cout << "Da thoat chuong trinh!\n";
+            return;
+
+        default:
+            cout << "[Loi] Lua chon khong hop le! Vui long chon tu 1 den 9.\n";
+            break;
+        }
+    }
+}
+
+int main() {
+    srand(static_cast<unsigned int>(time(0))); 
+    GiaoDienHeThong heThong;
+    heThong.chayMenu();
+    return 0;
+}
